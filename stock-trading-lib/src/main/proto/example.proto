@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+package com.grpc.stock.trading;
+
+option java_multiple_files=true;
+option java_package="com.grpc.stock.trading.example";
+option java_outer_classname="ExampleProto";
+
+message Example{
+  int32 id =1;
+  double salary=2;
+  repeated Department department=3; //repeated mean list
+  string name=4;
+  map<string, string> address=5;
+  bool isActive=6;
+  bytes profilePicture=7;
+  google.protobuf.Timestamp createdAt=8;
+}
+
+message Department{
+  int64 id=1;
+  string name=2;
+}
