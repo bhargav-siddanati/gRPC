@@ -16,7 +16,6 @@ public class StockTradingServiceImpl extends StockTreadingServiceGrpc.StockTread
     }
     @Override
     public void getStockPrice(StockRequest request, StreamObserver<StockResponse> responseObserver) {
-        // super.getStockPrice(request, responseObserver);
         Stock stockData = repository.getStockById(request.getStockSymbol());
         StockResponse response = StockResponse.newBuilder()
                 .setStockSymbol(stockData.stockSymbol())
