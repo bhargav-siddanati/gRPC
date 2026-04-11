@@ -17,5 +17,9 @@ message StockResponse {
 }
 
 service StockTreadingService {
+  // Unary RPC Process
   rpc getStockPrice(StockRequest) returns (StockResponse);
+
+  //Server streaming RPC Process
+  rpc subscribeStockPrice(StockRequest) returns (StockResponse);
 }
