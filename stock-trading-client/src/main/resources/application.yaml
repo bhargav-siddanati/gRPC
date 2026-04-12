@@ -6,10 +6,10 @@ spring:
       default-channel:
         address: "static://localhost:9090"
         negotiation-type: plaintext
-#      channels:
-#        stock-treading-service: # this is the name of the proto service name. This follows the Kebab-case Conversion: stock-treading-service
-#          address: "static://localhost:9090"
-#          negotiation-type: plaintext
+      channels:
+        stock-treading-service: # this is the name of the proto service name. This follows the Kebab-case Conversion: stock-treading-service
+          address: "static://localhost:9090"
+          negotiation-type: plaintext
 #          keep-alive-time: 30s
 #          keep-alive-timeout: 5s
 #          max-inbound-message-size: 4MB

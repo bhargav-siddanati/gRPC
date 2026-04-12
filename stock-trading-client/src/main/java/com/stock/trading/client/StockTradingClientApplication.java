@@ -1,7 +1,6 @@
 package com.stock.trading.client;
 
 import com.stock.trading.client.service.StockClientService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

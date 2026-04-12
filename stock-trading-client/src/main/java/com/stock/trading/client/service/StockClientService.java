@@ -32,13 +32,12 @@ public class StockClientService {
   }*/
 
   /**
-   * This method demonstrates a server streaming gRPC call to subscribe to stock price updates for
-   * a given stock symbol. It uses a StreamObserver to handle incoming stock price updates from the
+   * This method demonstrates a server streaming gRPC call to subscribe to stock price updates for a
+   * given stock symbol. It uses a StreamObserver to handle incoming stock price updates from the
    * server.
    *
    * @param stockSymbol
    */
-
   public void subScribeStockPrice(String stockSymbol) {
     StockRequest request = StockRequest.newBuilder().setStockSymbol(stockSymbol).build();
     stockTradingServiceBiDirectionalClient.subscribeStockPrice(
