@@ -1,8 +1,6 @@
 package com.stock.trading.client.service;
 
-import com.grpc.stock.trading.StockRequest;
-import com.grpc.stock.trading.StockResponse;
-import com.grpc.stock.trading.StockTreadingServiceGrpc;
+import com.grpc.stock.trading.*;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -66,5 +64,54 @@ public class StockClientService {
             System.out.println("Subscription completed.");
           }
         });
+  }
+
+  public void placeBulkStockOrders(){
+      StreamObserver<OrderSummary> responseObserver = new StreamObserver<OrderSummary>() {
+          @Override
+          public void onNext(OrderSummary orderSummary) {
+            System.out.println("Order summary received from the server");
+            System.out.println("Received Order Summary: " + orderSummary);
+          }
+
+          @Override
+          public void onError(Throwable throwable) {
+            System.out.println("Error occurred during bulk stock orders processing: " + throwable.getMessage());
+          }
+
+          @Override
+          public void onCompleted() {
+            System.out.println("Bulk stock orders processing completed.");
+          }
+      };
+      StreamObserver<StockOrder> stockOrderStreamObserver = stockTradingServiceBiDirectionalClient.bulkStockOrders(responseObserver);
+
+      try{
+          stockOrderStreamObserver.onNext(StockOrder.newBuilder()
+                  .setOrderId("1")
+                  .setStockSymbol("AAPL")
+                  .setPrice(150.0)
+                  .setOrderType("BUY")
+                  .setQuantity(100)
+                  .build());
+          stockOrderStreamObserver.onNext(StockOrder.newBuilder()
+                  .setOrderId("2")
+                  .setStockSymbol("PL")
+                  .setPrice(10.0)
+                  .setOrderType("BUY")
+                  .setQuantity(10)
+                  .build());
+          stockOrderStreamObserver.onNext(StockOrder.newBuilder()
+                  .setOrderId("3")
+                  .setStockSymbol("AL")
+                  .setPrice(250.0)
+                  .setOrderType("BUY")
+                  .setQuantity(1000)
+                  .build());
+          stockOrderStreamObserver.onCompleted();
+      }catch(Exception e){
+            System.out.println("Exception occurred during the bulk stock orders Client Streaming process: " + e.getMessage());
+            stockOrderStreamObserver.onError(e);
+      }
   }
 }

@@ -16,10 +16,28 @@ message StockResponse {
   string timestamp=3;
 }
 
+message StockOrder{
+  string order_id=1;
+  string stock_symbol=2;
+  int32 quantity=3;
+  double price=4;
+  string order_type=5;
+}
+
+message OrderSummary{
+  int32 total_orders=1;
+  double total_amount=2;
+  int32 successful_orders=3;
+}
+
 service StockTreadingService {
   // Unary RPC Process
   rpc getStockPrice(StockRequest) returns (StockResponse);
 
   //Server streaming RPC Process
   rpc subscribeStockPrice(StockRequest) returns (stream StockResponse);
+
+  //Client streaming RPC Process
+  rpc bulkStockOrders(stream StockOrder) returns (OrderSummary);
+
 }

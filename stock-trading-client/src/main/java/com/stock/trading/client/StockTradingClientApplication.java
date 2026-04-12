@@ -26,5 +26,8 @@ public class StockTradingClientApplication implements CommandLineRunner {
 
 		// subscribe to stock price updates for a specific stock symbol
 		stockClientService.subScribeStockPrice("AAPL");
+
+		// bulk stock orders example
+		stockClientService.placeBulkStockOrders();
 	}
 }

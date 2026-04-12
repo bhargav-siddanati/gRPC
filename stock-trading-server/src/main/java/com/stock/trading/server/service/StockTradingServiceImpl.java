@@ -1,12 +1,10 @@
 package com.stock.trading.server.service;
 
-import com.grpc.stock.trading.StockRequest;
-import com.grpc.stock.trading.StockResponse;
+import com.grpc.stock.trading.*;
 import com.stock.trading.server.entity.Stock;
 import com.stock.trading.server.repository.StockRepository;
 import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.server.service.GrpcService;
-import com.grpc.stock.trading.StockTreadingServiceGrpc;
 
 
 import java.time.Instant;
@@ -51,5 +49,47 @@ public class StockTradingServiceImpl extends StockTreadingServiceGrpc.StockTread
             System.out.println("Exception occurred during the subscription price Server Streaming process: " + e.getMessage());
             responseObserver.onError(e);
         }
+    }
+    /*
+        grpcurl -d @ \
+        -plaintext \
+        -import-path~/<Path> \
+        -proto stock-trading.proto \
+        localhost:9090 \
+        stocktrading.StockTreadingService/bulkStockOrders < order.txt
+
+        Request Body:
+        {"order_id": "1", "order_type": "BUY", "price": 67, "quantity":100, "stock_symbol": "AAPL"}
+     */
+    @Override
+    public StreamObserver<StockOrder> bulkStockOrders(StreamObserver<OrderSummary> responseObserver) {
+        return new StreamObserver<StockOrder>() {
+            private int totalOrders = 0;
+            private double totalAmount = 0;
+            private int successCount = 0;
+            @Override
+            public void onNext(StockOrder stockOrder) {
+                totalOrders++;
+                totalAmount = stockOrder.getPrice() * stockOrder.getQuantity();
+                successCount++;
+                System.out.println("Received Order : " + stockOrder);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Error occurred during bulk stock orders processing: " + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
+                OrderSummary build = OrderSummary.newBuilder()
+                        .setTotalOrders(totalOrders)
+                        .setTotalAmount(totalAmount)
+                        .setSuccessfulOrders(successCount)
+                        .build();
+                responseObserver.onNext(build);
+                responseObserver.onCompleted();
+            }
+        };
     }
 }
