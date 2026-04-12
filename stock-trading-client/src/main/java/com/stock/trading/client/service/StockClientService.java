@@ -114,4 +114,35 @@ public class StockClientService {
             stockOrderStreamObserver.onError(e);
       }
   }
+
+  public void liveStatus() throws InterruptedException {
+      StreamObserver<com.grpc.stock.trading.StockOrder> stockOrderStreamObserver = stockTradingServiceBiDirectionalClient.liveTrading(new StreamObserver<TradeStatus>() {
+          @Override
+          public void onNext(TradeStatus tradeStatus) {
+              System.out.println("Received Trade Status Update: " + tradeStatus);
+          }
+
+          @Override
+          public void onError(Throwable throwable) {
+              System.out.println("Error occurred during live trading Client Streaming process: " + throwable.getMessage());
+          }
+
+          @Override
+          public void onCompleted() {
+              System.out.println("Live trading subscription completed.");
+          }
+      });
+      for(int i=0; i<10; i++){
+          StockOrder order = StockOrder.newBuilder()
+                    .setOrderId(String.valueOf(i))
+                    .setStockSymbol("AAPL")
+                    .setPrice(150.0 + i)
+                    .setOrderType("BUY")
+                    .setQuantity(100 + i)
+                    .build();
+          stockOrderStreamObserver.onNext(order);
+          Thread.sleep(2000);
+      }
+      stockOrderStreamObserver.onCompleted();
+  }
 }

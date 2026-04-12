@@ -92,4 +92,50 @@ public class StockTradingServiceImpl extends StockTreadingServiceGrpc.StockTread
             }
         };
     }
+
+    /*
+        grpcurl -d @ \
+        -plaintext \
+        -import-path~/<Path> \
+        -proto stock-trading.proto \
+        localhost:9090 \
+        stocktrading.StockTreadingService/liveTrading < order.txt
+
+        Request Body:
+        {"order_id": "1", "order_type": "BUY", "price": 67, "quantity":100, "stock_symbol": "AAPL"}
+     */
+
+    @Override
+    public StreamObserver<com.grpc.stock.trading.StockOrder> liveTrading(StreamObserver<com.grpc.stock.trading.TradeStatus> responseObserver) {
+        return new StreamObserver<com.grpc.stock.trading.StockOrder>() {
+            @Override
+            public void onNext(com.grpc.stock.trading.StockOrder stockOrder) {
+                System.out.println("Received live trading order: " + stockOrder);
+                String orderStatus = "Success";
+                String message = "Order processed successfully";
+                if(stockOrder.getQuantity()<=0){
+                    orderStatus = "Failed";
+                    message = "Invalid quantity. Order failed.";
+                }
+                TradeStatus tradeStatus = TradeStatus.newBuilder()
+                        .setOrderId(stockOrder.getOrderId())
+                        .setStatus(orderStatus)
+                        .setMessage(message)
+                        .setTimestamp(Instant.now().toString())
+                        .build();
+                responseObserver.onNext(tradeStatus);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Error occurred during live trading processing: " + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
+                System.out.println("Live trading session completed.");
+                responseObserver.onCompleted();
+            }
+        };
+    }
 }

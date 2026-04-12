@@ -9,7 +9,7 @@
 	</parent>
 	<groupId>com.grpc.stock.trading</groupId>
 	<artifactId>stock-trading-lib</artifactId>
-	<version>0.0.2</version>
+	<version>0.0.3</version>
 	<packaging>jar</packaging>
 	<properties>
 		<java.version>17</java.version>

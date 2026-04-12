@@ -30,6 +30,13 @@ message OrderSummary{
   int32 successful_orders=3;
 }
 
+message TradeStatus{
+  string order_id=1;
+  string status=2;
+  string message=3;
+  string timestamp=4;
+}
+
 service StockTreadingService {
   // Unary RPC Process
   rpc getStockPrice(StockRequest) returns (StockResponse);
@@ -40,4 +47,6 @@ service StockTreadingService {
   //Client streaming RPC Process
   rpc bulkStockOrders(stream StockOrder) returns (OrderSummary);
 
+  //Bidirectional streaming RPC Process
+  rpc liveTrading(stream StockOrder) returns (stream TradeStatus);
 }

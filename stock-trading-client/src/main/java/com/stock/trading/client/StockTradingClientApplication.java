@@ -29,5 +29,8 @@ public class StockTradingClientApplication implements CommandLineRunner {
 
 		// bulk stock orders example
 		stockClientService.placeBulkStockOrders();
+
+		//live stock price updates example
+		stockClientService.liveStatus();
 	}
 }
